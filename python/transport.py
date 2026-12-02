@@ -10,10 +10,11 @@ class Sender:
         self.session = uuid.uuid4().hex
         self.seq = 0
 
-    def send(self, element='NONE', hands=0):
+    def send(self, element='NONE', hands=0, **extra):
+        """extra: action/gesture/confidence 등 추가 항목. Unity JsonUtility는 모르는 항목을 무시하므로 v1과 호환."""
         self.seq += 1
         packet = dict(version=1, session=self.session, seq=self.seq,
-                      sent_unix_ms=int(time.time()*1000), element=element, hands=hands)
+                      sent_unix_ms=int(time.time()*1000), element=element, hands=hands, **extra)
         # Repeat casts with identical seq; Unity deduplicates. Heartbeats only once.
         data = json.dumps(packet).encode('utf-8')
         for _ in range(3 if element!='NONE' else 1):

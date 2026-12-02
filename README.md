@@ -47,6 +47,15 @@ powershell -ExecutionPolicy Bypass -File .\run-camera.ps1
 
 양손이 모두 보이도록 카메라를 가슴 높이에 두고, 손바닥/주먹이 카메라를 향하도록 합니다. 각 제스처 후 손을 내려 화면 밖으로 빼거나 양손의 손모양을 다르게 해 **0.25초 이상 중립 상태**를 만드세요. 단순히 같은 손모양으로 정지하면 재무장되지 않습니다. 전체 인식 쿨다운은 1.2초입니다.
 
+## 학습 기반 인식 (LSTM + MLP) — 2026-12 추가
+
+공개 데이터셋(Jester, HaGRID)으로 학습한 모델로 **공격 4(한 손 움직임) + 방어 4(양손 자세)**를 인식해 같은 UDP로 보냅니다. 설치·실행·동작·결과는 [LSTM_GESTURE.md](LSTM_GESTURE.md)를 보세요.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup-lstm.ps1
+powershell -ExecutionPolicy Bypass -File .\run-lstm-camera.ps1
+```
+
 ## 제스처 규칙과 전투
 
 예비 단축 동작: 한 손의 검지·중지만 펴고 두 손끝을 벌려 V를 약 0.35초 유지하면 **WATER 공격**을 보냅니다. 다른 손은 화면에 없어도 됩니다. 엄지는 검사하지 않습니다. 유지 중 한 번만 발동하며, 다시 사용하려면 손을 내려 0.25초 이상 중립 복귀하세요. 기존 물 원형 동작도 유지합니다. Unity의 WATER 쿨다운은 그대로 적용됩니다.
