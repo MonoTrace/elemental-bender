@@ -13,11 +13,14 @@ using UnityEngine;
     public long sent_unix_ms;
     public string element;
     public int hands;
+    public string action;   // "ATTACK" | "DEFEND" from realtime_combat.py; empty from the rule-based app.py
 }
 
 public class ElementalReceiver : MonoBehaviour {
     public int port = 5055;
     public event Action<string> Cast;
+    /// <summary>element, action ("ATTACK" or "DEFEND"; packets without an action count as ATTACK).</summary>
+    public event Action<string,string> CastAction;
     public bool Connected { get { return Time.realtimeSinceStartup - lastSeen < 1.5f; } }
     public float LastTransitMs { get; private set; }
     public string Status { get; private set; } = "Waiting for Python";
@@ -62,7 +65,10 @@ public class ElementalReceiver : MonoBehaviour {
             lastSeen = Time.realtimeSinceStartup;
             LastTransitMs = Mathf.Max(0, age);
             Status = "UDP connected | hands " + p.hands;
-            if (p.element != "NONE") Cast?.Invoke(p.element);
+            if (p.element != "NONE") {
+                Cast?.Invoke(p.element);
+                CastAction?.Invoke(p.element, p.action == "DEFEND" ? "DEFEND" : "ATTACK");
+            }
         }
     }
     void OnDisable() {

@@ -19,3 +19,11 @@ UnityProject/*.sln
 UnityProject/*.slnx
 UnityProject/Assets/LocalCaptures/
 UnityProject/Assets/LocalCaptures.meta
+
+# Asset Store packages (license forbids redistribution) - import them locally from the Package Manager
+UnityProject/Assets/INab Studio/
+UnityProject/Assets/INab Studio.meta
+UnityProject/Assets/Polytope Studio/
+UnityProject/Assets/Polytope Studio.meta
+UnityProject/Assets/Vefects/
+UnityProject/Assets/Vefects.meta

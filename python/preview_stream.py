@@ -4,10 +4,12 @@ import threading
 import time
 
 class PreviewStream:
-    def __init__(self, port=5056):
+    def __init__(self, port=5056, max_fps=30):
+        self._interval = 1/max_fps
+        self.published = 0                 # frames encoded so far (for fps logging)
+        self._next_publish = -100
         self._jpeg = None
         self._lock = threading.Lock()
-        self._last_publish = -100
         owner = self
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
@@ -37,9 +39,12 @@ class PreviewStream:
 
     def publish(self, frame):
         # Keep encoding bounded; full-resolution input stays in MediaPipe.
+        # Cap the *average* rate at max_fps. Webcam frames arrive with jitter (sometimes two
+        # back to back), so a strict minimum gap would drop many of them; allow one frame of credit.
         now = time.monotonic()
-        if now-self._last_publish < 1/12:
+        if now < self._next_publish:
             return
+        self._next_publish = max(self._next_publish + self._interval, now - self._interval)
         import cv2
         width = min(480,frame.shape[1])
         small = cv2.resize(frame,(width,round(frame.shape[0]*width/frame.shape[1])))
@@ -47,7 +52,7 @@ class PreviewStream:
         if ok:
             with self._lock:
                 self._jpeg = jpeg.tobytes()
-            self._last_publish = now
+            self.published += 1
 
     def close(self):
         self.server.shutdown()

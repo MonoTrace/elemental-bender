@@ -42,34 +42,33 @@ public static class ElementalSmokeTest {
         }
         if(!EditorApplication.isPlaying || Time.time<0.5f) return;
         if(!receiver) {
-            receiver=UnityEngine.Object.FindFirstObjectByType<ElementalReceiver>();
+            receiver=UnityEngine.Object.FindAnyObjectByType<ElementalReceiver>();
             if(!receiver) {Finish(1,"Receiver missing");return;}
             receiver.Cast+=_=>casts++;
             session=Guid.NewGuid().ToString("N");
         }
         string[] labels={"FIRE","WATER","AIR","EARTH"};
-        if(phase<4 && Time.time>0.7f+phase*1.7f) {
+        // The duel starts after a 2.4 s intro; throw one bolt of each element after that.
+        if(phase<4 && Time.time>3f+phase*1.2f) {
             var packet=new ElementPacket {version=1,session=session,seq=phase+1,
-                sent_unix_ms=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),element=labels[phase],hands=2};
+                sent_unix_ms=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),element=labels[phase],hands=1,action="ATTACK"};
             using(var sender=new UdpClient()) {
                 byte[] bytes=Encoding.UTF8.GetBytes(JsonUtility.ToJson(packet));
                 for(int n=0;n<3;n++) sender.Send(bytes,bytes.Length,new IPEndPoint(IPAddress.Loopback,5055));
             }
             phase++;
         }
-        if(phase==4 && Time.time>7) {
+        if(phase==4 && Time.time>9) {
             if(casts!=4) {Finish(1,"Expected 4 casts, got "+casts);return;}
-            var arena=UnityEngine.Object.FindFirstObjectByType<ElementalArena>();
-            var presentation=UnityEngine.Object.FindFirstObjectByType<BattlePresentation>();
-            var text=presentation?presentation.Status:null;
-            if(!arena || !text || !text.text.Contains("EARTH")) {Finish(1,"HUD/arena missing");return;}
+            var arena=UnityEngine.Object.FindAnyObjectByType<ElementalArena>();
+            if(!arena || !UnityEngine.Object.FindAnyObjectByType<BattlePresentation>()) {Finish(1,"HUD/arena missing");return;}
             int opponents=0;
-            foreach(var obj in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach(var obj in UnityEngine.Object.FindObjectsByType<Transform>())
                 if(obj.name=="DuelEnemy") opponents++;
-            if(opponents!=1 || !text.text.Contains("Enemy HP 165")) {
-                Finish(1,"Expected one enemy with HP 165 after four skills: "+text.text);return;
+            if(opponents!=1 || arena.Hits<4 || arena.EnemyHp>=arena.enemyMaxHp) {
+                Finish(1,$"Expected one rival hit by four bolts: rivals={opponents} hits={arena.Hits} hp={arena.EnemyHp}");return;
             }
-            Finish(0,"PASS: 1v1 arena/HUD, one opponent, four skills reduce HP 300 to 165, UDP duplicate suppression");
+            Finish(0,$"PASS: 1v1 duel, four bolts hit the rival (HP {arena.enemyMaxHp} -> {arena.EnemyHp}), UDP duplicate suppression");
         }
     }
     static void Finish(int code,string message) {

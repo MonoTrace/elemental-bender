@@ -74,13 +74,18 @@ def make_detector(model_path):
     return mp.tasks.vision.HandLandmarker.create_from_options(options)
 
 
-def frame_source(args):
-    """(t초, BGR 프레임)을 12fps 간격으로 내보낸다."""
+def frame_source(args, all_frames=False):
+    """(t초, BGR 프레임)을 12fps 간격으로 내보낸다.
+
+    all_frames=True 이면 카메라의 모든 프레임을 (t, 프레임, keep)으로 내보낸다.
+    keep=True 인 프레임만 12fps 간격이라 인식에 쓰고, 나머지는 화면 표시용이다.
+    """
     import cv2
     if args.frames:                            # Jester 프레임 폴더: 이미 12fps
         for i, path in enumerate(sorted(Path(args.frames).expanduser().glob('*.jpg'))):
             img = cv2.imread(str(path))
-            yield i / JESTER_FPS, cv2.resize(img, None, fx=args.scale, fy=args.scale, interpolation=cv2.INTER_CUBIC)
+            img = cv2.resize(img, None, fx=args.scale, fy=args.scale, interpolation=cv2.INTER_CUBIC)
+            yield (i / JESTER_FPS, img, True) if all_frames else (i / JESTER_FPS, img)
         return
     cap = cv2.VideoCapture(args.video if args.video else args.camera)
     if not cap.isOpened():
@@ -97,10 +102,15 @@ def frame_source(args):
                 break
             t = i / fps if args.video else time.monotonic() - start
             i += 1
-            if t + 1e-6 < next_t:              # 30fps → 12fps 솎기
-                continue
-            next_t += 1 / JESTER_FPS
-            yield t, frame
+            keep = t + 1e-6 >= next_t          # 30fps → 12fps 솎기
+            if keep:
+                next_t += 1 / JESTER_FPS
+                if t - next_t > 1 / JESTER_FPS:  # 한참 밀렸으면 몰아서 따라잡지 말고 지금부터 다시
+                    next_t = t + 1 / JESTER_FPS
+            if all_frames:
+                yield t, frame, keep
+            elif keep:
+                yield t, frame
     finally:
         cap.release()
 
