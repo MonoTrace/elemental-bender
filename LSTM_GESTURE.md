@@ -55,6 +55,14 @@ powershell -ExecutionPolicy Bypass -File .\run-lstm-camera.ps1   # 웹캠 인식
 | 테스트 | **71.0%** (697개, 학습·멈춤판정과 분리). 4동작 재현율 77~84%, 4동작끼리는 거의 안 헷갈림. 약점: 비슷한 미사용 동작을 공격으로 오인 | **99.5%** (HaGRID 공식 test, 사람 단위 분할) |
 | 참고 | 같은 조건에서 kinivi식 검지 끝 1점 입력은 58.5% → 전체 관절 특징의 근거 | 웹캠 실사용에서 4종 모두 발동 확인 |
 
+모델 전후 비교 (`python/compare_mlp_lstm.py`, 결과 `python/results/mlp_vs_lstm_seed{42,1,2}.json`): 같은 데이터·분할·입력·학습 설정에서 LSTM(64) 층만 Flatten+Dense(64)로 바꾼 MLP와 비교, 3회 평균
+
+| | MLP | LSTM |
+|---|---|---|
+| Jester 10종 정확도 | 63.2% | **70.3%** |
+| 4동작+NONE 정확도 | 70.0% | **71.7%** |
+| 공격 4동작 재현율 | 71.4% | **79.0%** |
+
 재학습: `python/train_lstm.py` (Jester 전처리 npz 필요, `jester_preprocess.py`로 생성), `python/train_twohand.py` (HaGRID annotations 필요). 원본 데이터는 용량·라이선스 때문에 저장소에 넣지 않음.
 
 주의: Jester Train/Validation 목록은 Kaggle 복제본 기준이라 공식 분할과 같은지 미확인. Jester는 좌우 반전 증강 금지(라벨이 바뀜).
