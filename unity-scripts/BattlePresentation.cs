@@ -148,11 +148,12 @@ public class BattlePresentation : MonoBehaviour {
         incoming = go.GetComponent<CanvasGroup>(); incoming.alpha = 0; incoming.blocksRaycasts = false;
         var back = Panel(go.transform, "Back", new Vector2(.5f, 1), new Vector2(0, 8), new Vector2(460, 124), PanelColor);
         back.sprite = ElementalFx.Rounded; back.type = Image.Type.Sliced;
-        incomingTitle = Text(go.transform, "Title", new Vector2(.5f, 1), new Vector2(0, 0), new Vector2(600, 22), 14, "공격이 날아온다", Ink, FontStyles.Bold, 8);
-        incomingElement = Text(go.transform, "Element", new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(600, 56), 46, "", Ink, FontStyles.Bold, 6);
-        incomingHint = Text(go.transform, "Hint", new Vector2(.5f, 1), new Vector2(0, -80), new Vector2(600, 24), 14, "", Ink, FontStyles.Bold, 3);
+        incomingTitle = Text(go.transform, "Title", new Vector2(.5f, 1), new Vector2(0, 0), new Vector2(600, 22), 14, "적의 공격이 날아온다", Ink, FontStyles.Bold, 8);
+        incomingElement = Text(go.transform, "Element", new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(600, 56), 44, "", Ink, FontStyles.Bold, 6);
+        incomingHint = Text(go.transform, "Hint", new Vector2(.5f, 1), new Vector2(0, -80), new Vector2(600, 30), 22, "", Ink, FontStyles.Bold, 3);
         foreach (var t in new[] { incomingTitle, incomingElement, incomingHint }) { t.alignment = TextAlignmentOptions.Center; Outline(t, .22f); }
     }
+
 
     void BuildBanner(Transform root) {
         var go = new GameObject("Banner", typeof(RectTransform), typeof(CanvasGroup)); go.transform.SetParent(root, false);
@@ -206,9 +207,9 @@ public class BattlePresentation : MonoBehaviour {
 
     public void ShowIncoming(string element) {
         string counter = ElementRules.Counter(element);
-        incomingElement.text = ElementRules.Name(element); incomingElement.color = ElementRules.Color(element);
+        incomingElement.text = ElementRules.Name(element) + " 공격"; incomingElement.color = ElementRules.Color(element);
         incomingTitle.color = ElementRules.Color(element) * .5f + Ink * .5f;
-        incomingHint.text = $"막으면 가드 붕괴  ·  <b>{ElementRules.Tag(counter)}</b> 벽은 반사";
+        incomingHint.text = $"<b>{ElementRules.Tag(counter)} 방어</b>로 반사";
         incomingTarget = 1;
     }
     public void HideIncoming() { incomingTarget = 0; }

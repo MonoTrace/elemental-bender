@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // 1 vs 1 elemental duel. Attach to an empty GameObject, or use Tools/Elemental Bender/Create Demo Scene (plain stage)
@@ -21,8 +21,8 @@ public class ElementalArena : MonoBehaviour {
     public bool buildStage = true;
 
     [Header("Duel")]
-    public float playerMaxHp = 100;
-    public float enemyMaxHp = 200;
+    public float playerMaxHp = 500;
+    public float enemyMaxHp = 700;
     public float boltDamage = 20, counterDamage = 20, enemyDamage = 20;
     public float boltSpeed = 14;
     [Tooltip("Rival bolts fly slowly so there is time to read the element and raise the right wall.")]

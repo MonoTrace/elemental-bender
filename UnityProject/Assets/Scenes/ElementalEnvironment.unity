@@ -1060,8 +1060,8 @@ MonoBehaviour:
   playerModelPrefab: {fileID: 7085629508615500714, guid: 762d6d4e17207e244bc0e20441ed3d12, type: 3}
   enemyModelPrefab: {fileID: 8689518375539763933, guid: c4bb5b73b613be54382d8a859cde0321, type: 3}
   buildStage: 0
-  playerMaxHp: 100
-  enemyMaxHp: 200
+  playerMaxHp: 500
+  enemyMaxHp: 700
   boltDamage: 20
   counterDamage: 20
   enemyDamage: 20
